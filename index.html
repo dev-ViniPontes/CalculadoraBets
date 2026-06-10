@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora Surebet</title>
+<style>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-0: #0b0f14;
+    --bg-1: #121821;
+    --bg-2: #1a2230;
+    --bg-3: #232d3f;
+    --border: #2a3648;
+    --text-0: #e6edf3;
+    --text-1: #9aa7b8;
+    --text-2: #6b7789;
+    --accent: #22c55e;
+    --accent-2: #16a34a;
+    --danger: #ef4444;
+    --danger-2: #dc2626;
+    --warn: #f59e0b;
+    --blue: #3b82f6;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.25s ease-in-out;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(59, 130, 246, 0.08), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(34, 197, 94, 0.08), transparent 60%),
+      var(--bg-0);
+    color: var(--text-0);
+    min-height: 100vh;
+    padding: 32px 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  header h1 {
+    font-size: clamp(1.6rem, 2.4vw + 1rem, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #22c55e, #3b82f6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 6px;
+  }
+
+  header p {
+    color: var(--text-1);
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+
+  .card-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-2);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    background: var(--bg-0);
+    padding: 4px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+  }
+
+  .mode-btn {
+    background: transparent;
+    color: var(--text-1);
+    border: none;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    font-family: inherit;
+  }
+
+  .mode-btn:hover {
+    color: var(--text-0);
+    background: var(--bg-3);
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #06220f;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.25);
+  }
+
+  .mode-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .total-stake {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .total-stake label {
+    font-size: 0.85rem;
+    color: var(--text-1);
+    font-weight: 500;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap .prefix {
+    position: absolute;
+    left: 14px;
+    color: var(--text-2);
+    font-weight: 600;
+    pointer-events: none;
+    font-size: 0.95rem;
+  }
+
+  input[type="number"],
+  input[type="text"] {
+    width: 100%;
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    color: var(--text-0);
+    padding: 12px 14px 12px 38px;
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all var(--transition);
+  }
+
+  input[type="number"]:hover,
+  input[type="text"]:hover {
+    border-color: #3a475c;
+  }
+
+  input[type="number"]:focus,
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.15);
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  .bets-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .bet-row {
+    display: grid;
+    grid-template-columns: 1fr 140px 140px;
+    gap: 10px;
+    align-items: end;
+    padding: 14px;
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition);
+  }
+
+  .bet-row:hover {
+    border-color: #3a475c;
+  }
+
+  .bet-row .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bet-row .field label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-2);
+    font-weight: 600;
+  }
+
+  .bet-row input {
+    padding-left: 14px;
+  }
+
+  .bet-row .field.outcome input {
+    padding-left: 14px;
+  }
+
+  .stake-readonly {
+    background: var(--bg-3) !important;
+    color: var(--accent) !important;
+    font-weight: 700 !important;
+    cursor: default;
+    border-color: transparent !important;
+  }
+
+  .results {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .result-card {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    transition: all var(--transition);
+  }
+
+  .result-card .label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-2);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+
+  .result-card .value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-0);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-card.profit .value {
+    color: var(--accent);
+  }
+
+  .result-card.loss .value {
+    color: var(--danger);
+  }
+
+  .status-banner {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    transition: all var(--transition);
+    border: 1px solid;
+  }
+
+  .status-banner.positive {
+    background: rgba(34, 197, 94, 0.08);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: var(--accent);
+  }
+
+  .status-banner.negative {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: var(--danger);
+  }
+
+  .status-banner .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-banner.positive .dot {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  .status-banner.negative .dot {
+    background: var(--danger);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.85); }
+  }
+
+  .reset-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-1);
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    font-family: inherit;
+    margin-top: 12px;
+  }
+
+  .reset-btn:hover {
+    background: var(--bg-3);
+    color: var(--text-0);
+    border-color: #3a475c;
+  }
+
+  .reset-btn:active {
+    transform: scale(0.99);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--text-2);
+    font-size: 0.8rem;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 720px) {
+    .bet-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .bet-row .field.outcome {
+      grid-column: 1 / -1;
+    }
+    .results {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 420px) {
+    body { padding: 16px 10px; }
+    .card { padding: 16px; }
+    .bet-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚡ Calculadora Surebet</h1>
+      <p>Distribua sua banca entre casas e garanta lucro independente do resultado</p>
+    </header>
+
+    <div class="card">
+      <div class="card-title">Tipo de mercado</div>
+      <div class="mode-switch" role="tablist" aria-label="Tipo de mercado">
+        <button class="mode-btn active" data-mode="2" type="button" aria-pressed="true">2 resultados (tênis, over/under)</button>
+        <button class="mode-btn" data-mode="3" type="button" aria-pressed="false">3 resultados (futebol 1X2)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Banca total</div>
+      <div class="total-stake">
+        <label for="totalStake">Valor total disponível para distribuir</label>
+        <div class="input-wrap">
+          <span class="prefix">R$</span>
+          <input type="number" id="totalStake" min="0" step="0.01" placeholder="1000.00" value="1000" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Odds por resultado</div>
+      <div id="statusBanner" class="status-banner negative">
+        <span class="dot"></span>
+        <span id="statusText">Preencha as odds para calcular</span>
+      </div>
+
+      <div class="bets-grid" id="betsGrid"></div>
+
+      <button class="reset-btn" id="resetBtn" type="button">Limpar tudo</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Resultado da arbitragem</div>
+      <div class="results">
+        <div class="result-card">
+          <div class="label">Soma implícita</div>
+          <div class="value" id="sumProb">—</div>
+        </div>
+        <div class="result-card">
+          <div class="label">Retorno garantido</div>
+          <div class="value" id="returnVal">—</div>
+        </div>
+        <div class="result-card profit">
+          <div class="label">Lucro líquido</div>
+          <div class="value" id="profitVal">—</div>
+        </div>
+        <div class="result-card profit">
+          <div class="label">ROI</div>
+          <div class="value" id="roiVal">—</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>As odds mudam rápido. Confirme antes de apostar. Jogue com responsabilidade.</p>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const OUTCOMES_2 = ['Resultado 1', 'Resultado 2'];
+  const OUTCOMES_3 = ['Casa (1)', 'Empate (X)', 'Fora (2)'];
+
+  const state = {
+    mode: 2,
+    totalStake: 1000,
+    bets: [
+      { outcome: 'Resultado 1', odd: 0, stake: 0 },
+      { outcome: 'Resultado 2', odd: 0, stake: 0 },
+    ],
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => document.querySelectorAll(sel);
+
+  const betsGrid = $('#betsGrid');
+  const totalStakeInput = $('#totalStake');
+  const statusBanner = $('#statusBanner');
+  const statusText = $('#statusText');
+  const sumProbEl = $('#sumProb');
+  const returnEl = $('#returnVal');
+  const profitEl = $('#profitVal');
+  const roiEl = $('#roiVal');
+  const resetBtn = $('#resetBtn');
+
+  const fmtBRL = (n) =>
+    n.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  const fmtPct = (n) =>
+    `${(n * 100).toFixed(2).replace('.', ',')}%`;
+
+  function renderBets() {
+    const outcomes = state.mode === 2 ? OUTCOMES_2 : OUTCOMES_3;
+    betsGrid.innerHTML = '';
+
+    outcomes.forEach((name, i) => {
+      if (!state.bets[i]) {
+        state.bets[i] = { outcome: name, odd: 0, stake: 0 };
+      } else {
+        state.bets[i].outcome = name;
+      }
+
+      const row = document.createElement('div');
+      row.className = 'bet-row';
+      row.innerHTML = `
+        <div class="field outcome">
+          <label for="outcome-${i}">Resultado</label>
+          <input type="text" id="outcome-${i}" value="${state.bets[i].outcome}" data-field="outcome" data-index="${i}" />
+        </div>
+        <div class="field">
+          <label for="odd-${i}">Odd</label>
+          <input type="number" id="odd-${i}" min="1.01" step="0.01" placeholder="2.10" value="${state.bets[i].odd || ''}" data-field="odd" data-index="${i}" />
+        </div>
+        <div class="field">
+          <label for="stake-${i}">Stake ideal</label>
+          <input type="text" id="stake-${i}" class="stake-readonly" readonly value="${state.bets[i].stake ? fmtBRL(state.bets[i].stake) : '—'}" />
+        </div>
+      `;
+      betsGrid.appendChild(row);
+    });
+
+    betsGrid.querySelectorAll('input').forEach((input) => {
+      input.addEventListener('input', handleInput);
+    });
+  }
+
+  function handleInput(e) {
+    const { field, index } = e.target.dataset;
+    const i = parseInt(index, 10);
+
+    if (field === 'odd') {
+      const val = parseFloat(e.target.value.replace(',', '.'));
+      state.bets[i].odd = isNaN(val) || val < 1.01 ? 0 : val;
+    } else if (field === 'outcome') {
+      state.bets[i].outcome = e.target.value;
+    }
+
+    calculate();
+  }
+
+  function calculate() {
+    const total = parseFloat(totalStakeInput.value.replace(',', '.'));
+    state.totalStake = isNaN(total) || total <= 0 ? 0 : total;
+
+    const validBets = state.bets.filter((b) => b.odd > 1);
+    const allFilled = state.bets.length === validBets.length && validBets.length === state.mode;
+
+    if (!allFilled || state.totalStake <= 0) {
+      setStatus(false, 'Preencha todas as odds e a banca para calcular');
+      resetResults();
+      updateStakesDisplay();
+      return;
+    }
+
+    // Fórmula de arbitragem:
+    // implied_prob_i = 1 / odd_i
+    // sum = Σ implied_prob_i
+    // stake_i = (total * implied_prob_i) / sum
+    // payout = total / sum
+    // profit = payout - total
+
+    const impliedProbs = state.bets.map((b) => 1 / b.odd);
+    const sum = impliedProbs.reduce((a, b) => a + b, 0);
+
+    const isSurebet = sum < 1;
+    const payout = state.totalStake / sum;
+    const profit = payout - state.totalStake;
+    const roi = state.totalStake > 0 ? profit / state.totalStake : 0;
+
+    state.bets.forEach((bet, i) => {
+      bet.stake = (state.totalStake * impliedProbs[i]) / sum;
+    });
+
+    sumProbEl.textContent = sum.toFixed(4).replace('.', ',');
+    returnEl.textContent = fmtBRL(payout);
+    profitEl.textContent = fmtBRL(profit);
+    roiEl.textContent = fmtPct(roi);
+
+    const profitCard = profitEl.parentElement;
+    const roiCard = roiEl.parentElement;
+    profitCard.classList.toggle('profit', profit >= 0);
+    profitCard.classList.toggle('loss', profit < 0);
+    roiCard.classList.toggle('profit', roi >= 0);
+    roiCard.classList.toggle('loss', roi < 0);
+
+    if (isSurebet) {
+      setStatus(true, `Surebet detectada! Lucro garantido de ${fmtBRL(profit)} (${fmtPct(roi)})`);
+    } else {
+      setStatus(false, `Sem arbitragem. Soma implícita ≥ 1 — prejuízo de ${fmtBRL(Math.abs(profit))}`);
+    }
+
+    updateStakesDisplay();
+  }
+
+  function updateStakesDisplay() {
+    state.bets.forEach((bet, i) => {
+      const el = $(`#stake-${i}`);
+      if (el) {
+        el.value = bet.stake > 0 ? fmtBRL(bet.stake) : '—';
+      }
+    });
+  }
+
+  function resetResults() {
+    sumProbEl.textContent = '—';
+    returnEl.textContent = '—';
+    profitEl.textContent = '—';
+    roiEl.textContent = '—';
+    state.bets.forEach((b) => (b.stake = 0));
+  }
+
+  function setStatus(positive, msg) {
+    statusBanner.classList.toggle('positive', positive);
+    statusBanner.classList.toggle('negative', !positive);
+    statusText.textContent = msg;
+  }
+
+  function switchMode(mode) {
+    state.mode = mode;
+    state.bets = [];
+    const outcomes = mode === 2 ? OUTCOMES_2 : OUTCOMES_3;
+    outcomes.forEach((name) => {
+      state.bets.push({ outcome: name, odd: 0, stake: 0 });
+    });
+
+    $$('.mode-btn').forEach((btn) => {
+      const isActive = btn.dataset.mode === String(mode);
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive);
+    });
+
+    renderBets();
+    resetResults();
+    setStatus(false, 'Preencha todas as odds e a banca para calcular');
+  }
+
+  function resetAll() {
+    totalStakeInput.value = 1000;
+    state.totalStake = 1000;
+    state.bets.forEach((b) => {
+      b.odd = 0;
+      b.stake = 0;
+    });
+    renderBets();
+    resetResults();
+    setStatus(false, 'Preencha todas as odds e a banca para calcular');
+  }
+
+  // Event bindings
+  totalStakeInput.addEventListener('input', calculate);
+
+  $$('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchMode(parseInt(btn.dataset.mode, 10));
+    });
+  });
+
+  resetBtn.addEventListener('click', resetAll);
+
+  // Init
+  renderBets();
+  calculate();
+})();
+</script>
+</body>
+</html>
